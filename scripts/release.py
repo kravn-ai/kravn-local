@@ -36,7 +36,11 @@ def main():
     version = conf["version"]
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir()
-    shutil.copy(BUNDLE / f"dmg/Kravn_{version}_aarch64.dmg", OUT)
+    # El nombre que pone Tauri depende de su propio programa, no de para qué procesador es la app.
+    if subprocess.run(["lipo", "-archs", BUNDLE / "macos/Kravn.app/Contents/MacOS/kravn-local"], capture_output=True, text=True).stdout.split() != ["arm64"]:
+        sys.exit("La app no es para Apple Silicon")
+    [image] = BUNDLE.glob(f"dmg/Kravn_{version}_*.dmg")
+    shutil.copy(image, OUT / f"Kravn_{version}_aarch64.dmg")
     package = BUNDLE / "macos/Kravn.app.tar.gz"
     seal = subprocess.run(["codesign", "-dv", "--verbose=2", BUNDLE / "macos/Kravn.app"], capture_output=True, text=True).stderr
     missing = [what for what, ok in (("la clave de las actualizaciones", package.exists()), ("el certificado de Apple", "Authority=Developer ID Application" in seal)) if not ok]
