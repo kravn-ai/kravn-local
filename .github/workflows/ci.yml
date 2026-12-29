@@ -47,7 +47,6 @@ jobs:
           rm "$RUNNER_TEMP/kravn.p12"
       - uses: kravn-ai/kravn-core/.github/actions/setup@main
         with:
-          siblings: kravn-computer kravn-core kravn-extension
           tools: wasm-bindgen@0.2.131,tauri-cli@2.11.5
           core: "true"
       - name: Build the browser bridge
