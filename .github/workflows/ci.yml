@@ -1,0 +1,63 @@
+# Tests and builds the desktop app and its installer.
+# release.yml calls it too, so a release publishes exactly what passed here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Without the certificate the app works the same, but can't use other programs of the computer.
+      - name: Load the signing certificate
+        if: github.event_name != 'pull_request'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then
+            echo "::warning::APPLE_CERTIFICATE is missing: the app is built without a signature."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/kravn.keychain-db"
+          secret=$(uuidgen)
+          printf %s "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/kravn.p12"
+          security create-keychain -p "$secret" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$secret" "$keychain"
+          security import "$RUNNER_TEMP/kravn.p12" -P "$PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$secret" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/kravn.p12"
+      - uses: kravn-ai/kravn-core/.github/actions/setup@main
+        with:
+          siblings: kravn-computer kravn-core kravn-extension
+          tools: wasm-bindgen@0.2.131,tauri-cli@2.11.5
+          core: "true"
+      - name: Build the browser bridge
+        run: ../kravn-extension/scripts/build.sh
+      - run: scripts/build.sh
+      - run: cargo test --workspace
+      - name: Pack
+        run: mkdir -p out && cp target/release/bundle/dmg/*.dmg out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: out/*
+          if-no-files-found: error

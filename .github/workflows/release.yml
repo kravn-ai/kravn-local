@@ -1,0 +1,28 @@
+# Publishes a version when its tag is pushed: `git tag v0.1.0 && git push origin v0.1.0`.
+# Run by hand (Actions, Release, Run workflow) it builds and keeps the files without publishing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+  publish:
+    needs: build
+    uses: kravn-ai/kravn-core/.github/workflows/publish.yml@main
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      notes: |
+        The Kravn desktop app, for Macs with Apple Silicon.
+
+        Open the `.dmg` and drag Kravn to Applications. It isn't notarized by Apple yet: the first time, macOS asks you to allow it in **System Settings, Privacy & Security**.

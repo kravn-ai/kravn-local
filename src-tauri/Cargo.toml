@@ -1,0 +1,28 @@
+[package]
+name = "kravn-local"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kravn para el escritorio"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1"
+kravn-computer = { path = "../../kravn-computer" }
+kravn-core = { path = "../../kravn-core/crates/kravn-core" }
+kravn-protocol = { path = "../../kravn-core/crates/kravn-protocol" }
+kravn-say = { path = "../../kravn-core/crates/kravn-say" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+similar = "2"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+tempfile = "3"
