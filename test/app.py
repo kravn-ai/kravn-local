@@ -45,14 +45,16 @@ class App:
             Path(p).mkdir()
         self.save(language="es", login=False, notifications=False, suggestions=False, projects=self.projects)
         self.process = None
+        self.extra = {}
+        self.app = APP
 
     def save(self, **prefs):
         (self.data / "app.json").write_text(json.dumps(prefs))
 
     def open(self, *args):
-        env = {"HOME": str(self.home), "CFFIXED_USER_HOME": str(self.home), "PATH": self.path, "SHELL": "/bin/zsh", "USER": "prueba", "LANG": "es_AR.UTF-8", "TMPDIR": os.environ.get("TMPDIR", "/tmp"), "KRAVN_PROBE": str(self.home)}
+        env = {"HOME": str(self.home), "CFFIXED_USER_HOME": str(self.home), "PATH": self.path, "SHELL": "/bin/zsh", "USER": "prueba", "LANG": "es_AR.UTF-8", "TMPDIR": os.environ.get("TMPDIR", "/tmp"), "KRAVN_PROBE": str(self.home), **self.extra}
         self.log = open(self.home / "app.log", "a")
-        self.process = subprocess.Popen([APP, *args], env=env, stdout=self.log, stderr=self.log)
+        self.process = subprocess.Popen([self.app, *args], env=env, stdout=self.log, stderr=self.log)
 
     def js(self, code, timeout=5):
         out = self.home / "out.json"
@@ -112,7 +114,9 @@ class App:
     def photo(self, name):
         if PHOTOS:
             time.sleep(0.4)
-            subprocess.run(["screencapture", "-x", "-o", "-l", self.window(), PHOTOS / f"{name}.png"], check=True)
+            # Con la pantalla apagada macOS no deja sacarla: se avisa y la prueba sigue.
+            if subprocess.run(["screencapture", "-x", "-o", "-l", self.window() or "0", PHOTOS / f"{name}.png"], capture_output=True).returncode:
+                print(f"   sin foto: {name}", flush=True)
 
     def agents(self):
         out = subprocess.run(["/usr/sbin/lsof", "-t", self.data / "agent.lock"], capture_output=True, text=True).stdout

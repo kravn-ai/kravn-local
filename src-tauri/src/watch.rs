@@ -26,6 +26,10 @@ pub fn tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn menu(app: &AppHandle, all: &[Status]) -> tauri::Result<Menu<Wry>> {
     let menu = Menu::with_items(app, &[&MenuItem::with_id(app, "show", say("Abrir Kravn"), true, None::<&str>)?, &PredefinedMenuItem::separator(app)?])?;
+    if app.state::<crate::update::Updates>().ready().is_some() {
+        menu.append(&MenuItem::with_id(app, "update", say("Reiniciar para actualizar"), true, None::<&str>)?)?;
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+    }
     let working: Vec<&Status> = all.iter().filter(|c| c.busy).collect();
     if working.is_empty() {
         menu.append(&MenuItem::new(app, say("Nada en curso"), false, None::<&str>)?)?;
@@ -40,6 +44,14 @@ fn menu(app: &AppHandle, all: &[Status]) -> tauri::Result<Menu<Wry>> {
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&MenuItem::with_id(app, "off", say("Apagar Kravn"), true, None::<&str>)?)?;
     Ok(menu)
+}
+
+/// El menú de arriba, con lo último que se sabe.
+pub fn redraw(app: &AppHandle) {
+    let all = app.state::<Arc<Kravn>>().status.lock().unwrap().clone();
+    if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), menu(app, &all)) {
+        let _ = tray.set_menu(Some(menu));
+    }
 }
 
 fn short(title: &str) -> String {

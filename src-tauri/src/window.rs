@@ -59,7 +59,7 @@ pub fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let line = || PredefinedMenuItem::separator(app);
     Menu::with_items(app, &[
         &Submenu::with_items(app, "Kravn", true, &[
-            &item("settings", "Ajustes", Some("Cmd+,"))?, &line()?,
+            &item("settings", "Ajustes", Some("Cmd+,"))?, &item("updates", "Buscar actualizaciones", None)?, &line()?,
             &PredefinedMenuItem::hide(app, Some(&say("Ocultar Kravn")))?, &line()?,
             &item("close", "Cerrar la ventana y seguir trabajando", Some("Cmd+Q"))?, &item("off", "Apagar Kravn", None)?,
         ])?,
@@ -82,6 +82,11 @@ pub fn chosen(app: &AppHandle, id: &str) {
         "show" => show(app),
         "close" => drop(app.get_webview_window("main").map(|w| w.close())),
         "off" => turn_off(app.clone()),
+        "update" => crate::update::update_restart(app.clone()),
+        "updates" => {
+            chosen(app, "settings");
+            tauri::async_runtime::spawn(crate::update::update_look(app.clone()));
+        }
         "settings" | "new" | "folder" | "shut" | "talk" | "work" | "search" | "back" | "forward" | "side" => {
             let open = app.get_webview_window("main").is_some();
             show(app);
@@ -208,6 +213,10 @@ pub fn turn_off(app: AppHandle) {
         tauri::async_runtime::spawn(async move {
             // Que el pedido llegue antes de cerrar.
             tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            // Tarda unos segundos: que no quede una ventana que ya no contesta.
+            let _ = app.get_webview_window("main").map(|w| w.hide());
+            let at = app.clone();
+            let _ = tauri::async_runtime::spawn_blocking(move || crate::update::on_quit(&at)).await;
             app.exit(0);
         });
     };

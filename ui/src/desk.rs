@@ -190,6 +190,7 @@ pub struct Desk {
     /// La conversación a la que se le está cambiando el nombre, y si es desde el título de arriba.
     pub naming: RwSignal<Option<(String, bool)>>,
     pub notice: RwSignal<Option<String>>,
+    pub update: RwSignal<crate::update::Update>,
     pub clock: RwSignal<u64>,
     seen: StoredValue<HashMap<String, u64>>,
     /// Las que se cerraron, para poder volver.
@@ -222,6 +223,7 @@ impl Desk {
             menu: RwSignal::new(None),
             naming: RwSignal::new(None),
             notice: RwSignal::new(None),
+            update: RwSignal::new(Default::default()),
             clock: RwSignal::new(now()),
             seen: StoredValue::default(),
             gone: StoredValue::default(),

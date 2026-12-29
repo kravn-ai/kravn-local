@@ -137,6 +137,11 @@ h2 { margin: 0; font-size: 15px; }
 .setting select { padding: 4px 8px; border: 1px solid var(--vscode-input-border); border-radius: 6px; background: var(--vscode-input-background); }
 .setting input { width: 16px; height: 16px; accent-color: #c9892c; }
 .note { margin: 4px 14px 12px; font-size: 12px; color: var(--vscode-descriptionForeground); }
+.bar .update { flex: none; margin-left: auto; padding: 4px 12px; border-radius: 6px; background: #c9892c; color: #1b1204; font-weight: 600; }
+.bar .update:hover { background: #d99a3d; }
+.news span { flex: 1; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
+.news button, .notice > button:not(.small) { flex: none; padding: 6px 10px; border: 1px solid var(--vscode-widget-border); }
+.news button:hover, .notice > button:not(.small):hover { background: var(--vscode-toolbar-hoverBackground); }
 .settings footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 0; border-top: 1px solid var(--vscode-panel-border); color: var(--vscode-descriptionForeground); }
 .settings footer button { padding: 6px 10px; border: 1px solid var(--vscode-widget-border); }
 @media (max-width: 760px) { .diff { position: absolute; inset: 40px 0 0; width: auto; background: var(--vscode-editor-background); } .app { grid-template-columns: 220px minmax(0, 1fr); } }

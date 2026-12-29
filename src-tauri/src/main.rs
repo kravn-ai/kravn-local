@@ -12,6 +12,7 @@ mod prefs;
 mod probe;
 mod system;
 mod topics;
+mod update;
 mod watch;
 mod window;
 
@@ -25,12 +26,15 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Updates::default())
         .invoke_handler(tauri::generate_handler![
             window::start, window::chats, window::add_project, window::hide_project, window::set, window::arrange, window::open_url, window::turn_off,
             chats::pin, chats::chat_edit, chats::chat_delete, chats::chat_move, chats::search,
             topics::topic_save, topics::topic_add, topics::topic_remove, topics::topic_delete,
             panes::pane_open, panes::pane_say, panes::pane_close,
             computer::computer_stop, computer::computer_doing,
+            update::update_stage, update::update_look, update::update_fetch, update::update_seen, update::update_page, update::update_restart,
         ])
         .menu(window::menu)
         .on_menu_event(|app, e| window::chosen(app, e.id().as_ref()))
@@ -49,9 +53,15 @@ fn main() {
             tauri::async_runtime::spawn(watch::run(app.handle().clone()));
             let at = kravn.clone();
             tauri::async_runtime::spawn_blocking(move || system::connect_browsers(&at));
+            tauri::async_runtime::spawn(update::run(app.handle().clone()));
             #[cfg(debug_assertions)]
             probe::listen(app.handle());
-            if std::env::args().any(|a| a == "--hidden") {
+            // Después de actualizarse vuelve a la vista, aunque hubiera arrancado con la Mac.
+            let back = std::mem::take(&mut kravn.prefs.lock().unwrap().show);
+            if back {
+                kravn.change(|_| {});
+            }
+            if !back && std::env::args().any(|a| a == "--hidden") {
                 window::in_dock(app.handle(), false);
             } else {
                 window::show(app.handle());

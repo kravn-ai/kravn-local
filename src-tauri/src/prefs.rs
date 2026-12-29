@@ -34,6 +34,10 @@ pub struct Prefs {
     /// Los proyectos de Chat.
     pub topics: Vec<Topic>,
     pub size: Option<(f64, f64)>,
+    /// La última que se abrió acá, para avisar cuando cambia.
+    pub version: String,
+    /// Se reinicia para actualizarse: mostrar la ventana al volver.
+    pub show: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -46,7 +50,7 @@ pub struct Open {
 
 impl Default for Prefs {
     fn default() -> Self {
-        Prefs { language: String::new(), theme: String::new(), notifications: true, login: true, ctrl_enter: false, suggestions: true, timestamps: true, projects: vec![], hidden: vec![], chosen: BTreeMap::new(), open: vec![], front: String::new(), pins: vec![], topics: vec![], size: None }
+        Prefs { language: String::new(), theme: String::new(), notifications: true, login: true, ctrl_enter: false, suggestions: true, timestamps: true, projects: vec![], hidden: vec![], chosen: BTreeMap::new(), open: vec![], front: String::new(), pins: vec![], topics: vec![], size: None, version: String::new(), show: false }
     }
 }
 

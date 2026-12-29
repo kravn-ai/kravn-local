@@ -41,6 +41,7 @@ Preferences are in `app.json`, next to the conversations.
   and a simulated Claude, and uses it: chat, two at once, permissions, closing, an agent
   failure, settings, turning off.
 - `test/side.py`: the list, search and the projects in Chat. It can run at the same time.
+- `test/update.py`: goes from one version to the next: [`updates.md`](updates.md).
 - `test/editor.py`: Visual Studio Code and the app with the same conversation. It needs
   `../kravn-code/scripts/build.sh` first.
 

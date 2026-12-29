@@ -19,5 +19,12 @@
     "icon": ["icons/icon.icns", "icons/icon.png"],
     "resources": { "../dist/bin/": "bin/", "../dist/locales/": "locales/" },
     "macOS": { "minimumSystemVersion": "13.0", "signingIdentity": "-" }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkzN0JGRTg1NTMxNjZENEEKUldSS2JSWlRoZjU3azdtU1V5RzZ1eUszVHVCSU1oSWRhaVRobytNczJ2OGJYeVFwdDdKRm0rWUQK",
+      "endpoints": ["https://github.com/kravn-ai/kravn-local/releases/latest/download/latest.json"],
+      "requireSignedVersion": true
+    }
   }
 }

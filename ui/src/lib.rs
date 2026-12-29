@@ -6,6 +6,7 @@ mod projects;
 mod search;
 mod side;
 mod state;
+mod update;
 
 use desk::{order, Begin, Desk, Diff, File, Page, Settings};
 use kravn_say::{self as language, say};
@@ -90,6 +91,7 @@ fn App(begin: Begin) -> impl IntoView {
             // El permiso ya se contestó: lo que se mostraba dejó de ser una propuesta.
             "diff_done" => d.diff.update(|d| if d.as_ref().is_some_and(|d| d.pane == pane && d.permission.is_some() && (v["permission"] == "*" || d.permission.as_deref() == v["permission"].as_str())) { *d = None }),
             "settings" => d.setting.set(true),
+            "update" => update::heard(d, &v),
             "new" => d.fresh(),
             "folder" => d.add(),
             "talk" => d.turn(true),
@@ -111,6 +113,7 @@ fn App(begin: Begin) -> impl IntoView {
     });
     let _ = js_sys::Reflect::set(&window(), &"kravnHeard".into(), heard.as_ref());
     heard.forget();
+    update::begin(d);
 
     let change = move |key: &'static str, value: String| {
         let on = value == "true";
@@ -174,6 +177,7 @@ fn App(begin: Begin) -> impl IntoView {
                             d.menu.set(Some(desk::Menu { cwd: p.cwd.get_value(), chat: p.chat.get_untracked(), title: p.title.get_untracked(), at: side::below(&e), bar: true }));
                         }>{icon("dots")}</button>
                     </Show>
+                    {update::button(d)}
                 </div>
                 <div class="work">
                     <div class="frames">
@@ -223,12 +227,14 @@ fn App(begin: Begin) -> impl IntoView {
                         {toggle("suggestions", "Sugerir el próximo mensaje", |s| s.suggestions)}
                         {toggle("timestamps", "Mostrar la hora de los mensajes", |s| s.timestamps)}
                         <p class="note">{say("Los cambios en el chat valen para las conversaciones que abras desde ahora.")}</p>
+                        {update::row(d)}
                         <footer><span>{format!("Kravn {}", version.get_value())}</span><button on:click=|_| order("turn_off", json!({}))>{say("Apagar Kravn")}</button></footer>
                     </div>
                 </div>
             </Show>
             <Show when=move || d.searching.get()>{search::search(d)}</Show>
             {move || d.menu.get().map(|m| side::menu(d, m))}
+            {update::notice(d)}
             <div class="notice" role="status" hidden=move || d.notice.with(Option::is_none)><span>{move || d.notice.get()}</span>{small("close", "Cerrar", move || d.notice.set(None))}</div>
         </div>
     }

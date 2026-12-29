@@ -12,7 +12,7 @@ use kravn_say::say;
 use tauri::{AppHandle, Emitter, LogicalPosition, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-type Computer = Arc<Desk<Mac>>;
+pub type Computer = Arc<Desk<Mac>>;
 
 const NOTICE: &str = "notice";
 /// Solo mientras se usa: el resto del tiempo el atajo es de los demás programas.
