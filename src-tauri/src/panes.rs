@@ -33,7 +33,7 @@ pub struct Pane {
     asked: u64,
 }
 
-const NEED_PLACE: &[&str] = &["list_models", "find_files", "list_chats", "open_chat", "delete_chat", "edit_chat", "fork_chat", "aside", "list_outside", "import", "search_chats", "merge", "restore", "send"];
+const NEED_PLACE: &[&str] = &["list_models", "find_files", "list_chats", "open_chat", "delete_chat", "edit_chat", "fork_chat", "aside", "list_outside", "import", "search_chats", "merge", "restore", "send", "ready"];
 
 /// A la ventana. `kind` dice qué es.
 pub fn tell(app: &AppHandle, what: Value) {
