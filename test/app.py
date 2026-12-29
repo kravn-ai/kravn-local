@@ -114,7 +114,7 @@ class App:
     def photo(self, name):
         if PHOTOS:
             time.sleep(0.4)
-            # Con la pantalla apagada macOS no deja sacarla: se avisa y la prueba sigue.
+            # Sin el permiso de grabar la pantalla macOS no deja sacarla: se avisa y la prueba sigue.
             if subprocess.run(["screencapture", "-x", "-o", "-l", self.window() or "0", PHOTOS / f"{name}.png"], capture_output=True).returncode:
                 print(f"   sin foto: {name}", flush=True)
 
