@@ -33,7 +33,7 @@ pub struct Pane {
     asked: u64,
 }
 
-const NEED_PLACE: &[&str] = &["list_models", "find_files", "list_chats", "open_chat", "delete_chat", "edit_chat", "fork_chat", "aside", "list_outside", "import", "search_chats", "merge", "restore", "send", "ready"];
+const NEED_PLACE: &[&str] = &["list_models", "find_files", "list_chats", "open_chat", "delete_chat", "edit_chat", "fork_chat", "aside", "list_outside", "import", "search_chats", "merge", "restore", "send", "ready", "list_sessions"];
 
 /// A la ventana. `kind` dice qué es.
 pub fn tell(app: &AppHandle, what: Value) {
@@ -146,6 +146,13 @@ pub async fn pane_say(app: AppHandle, k: State<'_, Arc<Kravn>>, id: String, line
                     let text = |key: &str| f[key].as_str().unwrap_or_default();
                     tell(&app, json!({"kind": "diff_file", "pane": id, "file": diff::file(text("path"), text("before"), text("after"))}));
                 }
+                return Ok(());
+            }
+            "show_chat" => {
+                tell(&app, match elsewhere {
+                    Some(pane) => json!({"kind": "front", "pane": pane}),
+                    None => json!({"kind": "open", "cwd": p.cwd, "chat": chat}),
+                });
                 return Ok(());
             }
             "open_chat" | "delete_chat" if elsewhere.is_some() => {

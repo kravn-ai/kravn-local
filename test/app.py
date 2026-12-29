@@ -14,6 +14,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "target/debug/bundle/macos/Kravn.app/Contents/MacOS/kravn-local"
+# Probar una copia vieja da por bueno lo que no se probó.
+SOURCES = [ROOT.parent / "kravn-core/dist/web/panel/kravn_panel_bg.wasm", *(ROOT / "src-tauri/src").glob("*.rs")]
+if not APP.exists() or APP.stat().st_mtime < max(f.stat().st_mtime for f in SOURCES):
+    sys.exit("La app de desarrollo es vieja: corré scripts/build.sh test")
 PHOTOS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 
 # Lo que se busca adentro del chat que está adelante.
@@ -185,6 +189,15 @@ def run(app):
     app.shows("Listo, quedó hecho")
     app.until("al mirarla se va la marca", "return !document.querySelector('.mark.new')")
     step("dos a la vez, y avisa cuál terminó")
+
+    app.click("Agentes y otras sesiones", "c")
+    app.until("se ve la otra sesión, libre", FRAME + "const m = q('.menu.agents'); return !!m && [...m.querySelectorAll('button')].some((b) => b.innerText.includes('hola, mirá') && b.innerText.includes('libre'))")
+    app.photo("3-agentes")
+    app.js(FRAME + "[...c.querySelectorAll('.menu.agents button')].find((b) => b.innerText.includes('hola, mirá')).click()")
+    app.until("va a esa conversación", FRAME + "return !!q('.log') && q('.log').innerText.includes('hola, mirá la carpeta')")
+    app.click("hacelo lento", "document.querySelector('nav')")
+    app.shows("Empiezo")
+    step("el botón de agentes muestra las otras sesiones y lleva a ellas")
 
     app.write("necesito permiso")
     app.until("pide permiso", FRAME + "return !!q('.ask')")

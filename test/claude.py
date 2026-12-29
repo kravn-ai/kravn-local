@@ -53,8 +53,8 @@ for line in sys.stdin:
         models = [{"value": "opus", "displayName": "Opus", "resolvedModel": "claude-opus-5-5", "supportedEffortLevels": ["low", "medium", "high", "xhigh"]}]
         out({"type": "control_response", "response": {"subtype": "success", "request_id": d["request_id"], "response": {"models": models, "commands": []}}})
     elif d["type"] == "user":
-        # Al retomar, Kravn manda antes lo que ya se habló: vale lo último.
-        text = d["message"]["content"][0]["text"].strip().splitlines()[-1]
+        # Al retomar, Kravn manda antes lo que ya se habló, y al final avisa qué otras sesiones hay: vale lo último sin ese aviso.
+        text = d["message"]["content"][0]["text"].split("<aviso_de_kravn>")[0].strip().splitlines()[-1]
         if "computadora" in text:
             say("Con computadora" if "kravn_computer" in SERVERS else "Sin computadora")
             out({"type": "result", "session_id": "s1", "is_error": False})

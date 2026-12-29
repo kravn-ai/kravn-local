@@ -102,6 +102,17 @@ def run(app, editor):
     app.until("el pedido se va de la app", FRAME + "return !q('.ask')")
     print("ok se contesta en uno y sigue en los dos", flush=True)
 
+    app.click("Nueva conversación", "document.querySelector('.side')")
+    app.until("se abre otra vacía", FRAME + "return !!c && !!q('textarea') && !c.body.innerText.includes('Listo')")
+    app.write("la segunda")
+    app.shows("Listo, quedó hecho")
+    editor.js("c.querySelector('.composer button[title=\"Agentes y otras sesiones\"]').click()")
+    editor.until("el editor lista la otra sesión", "[...c.querySelectorAll('.menu.agents button')].some((b) => b.innerText.includes('la segunda') && b.innerText.includes('libre'))")
+    editor.photo("8-agentes", app.home / "windows")
+    editor.js("[...c.querySelectorAll('.menu.agents button')].find((b) => b.innerText.includes('la segunda')).click()")
+    editor.until("la abre en otra pestaña", "[...document.querySelectorAll('.tab')].some((t) => t.innerText.includes('la segunda'))", "page")
+    print("ok el botón de agentes abre la otra sesión en el editor", flush=True)
+
 
 app = App()
 editor = None
