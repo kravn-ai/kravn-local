@@ -1,6 +1,7 @@
 #!/usr/bin/python3 -I
 """Un Claude simulado, para probar la app sin cuentas. Responde según lo que se le escribe."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -8,8 +9,17 @@ import time
 if "--version" in sys.argv:
     print("9.9.9 (Claude Code)")
     sys.exit()
+if sys.argv[1:3] == ["auth", "login"]:
+    # Un inicio de sesión que espera al navegador: queda anotado que se pidió.
+    with open(os.path.expanduser("~/logins"), "a") as f:
+        f.write("uno\n")
+    if not os.path.exists(os.path.expanduser("~/mudo")):
+        print("If the browser didn't open, visit: https://claude.ai/oauth/prueba", flush=True)
+    time.sleep(60)
+    sys.exit(1)
 if "--input-format" not in sys.argv:
-    print(json.dumps({"loggedIn": True, "email": "prueba@example.com", "subscriptionType": "max"}))
+    soon = {"loginExpiresAt": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + 86400))} if os.path.exists(os.path.expanduser("~/vence")) else {}
+    print(json.dumps({"loggedIn": True, "email": "prueba@example.com", "subscriptionType": "max", **soon}))
     sys.exit()
 
 
